@@ -84,6 +84,12 @@ th{font-weight:600;text-align:left}
  .adm-head .hd-me{display:none}
  .adm-head .hd-sheet{display:none}
  .adm-head .hd-out{font-size:12px !important;padding:8px 12px !important;white-space:nowrap}
+ .adm-head .hd-pw{padding:8px 10px !important}
+ .adm-head > div{gap:8px !important}
+ .adm-head .hd-out{padding:8px 10px !important}
+ .adm-head .km-bell{width:40px !important;height:40px !important}
+ .adm-head .hd-pw-l{display:none}
+ .adm-head .hd-pw-s{display:inline !important}
  .adm-head > a{font-size:13px !important;white-space:nowrap}
  main section,#overview,section[aria-labelledby]{padding:20px 16px !important;border-radius:16px !important}
  h1{font-size:28px !important;line-height:1.3 !important}
@@ -152,6 +158,8 @@ th{font-weight:600;text-align:left}
 .km-dlg{animation:kmPop .16s ease-out}
 @keyframes kmPop{from{transform:scale(.96);opacity:.6}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.km-dlg{animation:none}}
+.hd-pw-s{display:none}
+.km-pw-in{height:48px;width:100%;box-sizing:border-box;border:1px solid #CFC3AC;border-radius:11px;padding:0 16px;font-size:17px;font-weight:400;color:#47413A;background:#FFFFFF;font-family:inherit}
 </style>
 </head>
 <body>
@@ -170,6 +178,7 @@ Khun Mee · หลังบ้าน</a>
 </button>
 <template data-sc="if" value="{{sheetUrl}}" hint-placeholder-val="{{ true }}"><a class="hd-sheet" href="{{sheetUrl}}" target="_blank" rel="noopener" style="color: #F6F3EE; border: 1px solid #6B6258; border-radius: 8px; padding: 8px 12px; font-size: 12px">Google Sheets ↗</a></template>
 <span class="hd-me" style="color: #EDE6D7">แอดมิน: {{meName}}</span>
+<button type="button" class="hd-pw" onClick="{{pwOpen}}" style="background: transparent; border: 1px solid #6B6258; color: #F6F3EE; border-radius: 8px; padding: 8px 12px; font-size: 12px; white-space: nowrap"><span class="hd-pw-l">เปลี่ยนรหัสผ่าน</span><span class="hd-pw-s">รหัสผ่าน</span></button>
 <button type="button" class="hd-out" onClick="{{logout}}" style="background: transparent; border: 1px solid #6B6258; color: #F6F3EE; border-radius: 8px; padding: 8px 12px; font-size: 12px">ออกจากระบบ</button>
 </div>
 </header>
@@ -773,6 +782,32 @@ Khun Mee · หลังบ้าน</a>
 </div>
 </div>
 </template>
+<template data-sc="if" value="{{hasPw}}" hint-placeholder-val="{{ false }}">
+<div id="km-pw-back" onClick="{{pwBackdrop}}" style="position: fixed; inset: 0; z-index: 80; background: rgba(58,53,47,.55); display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box">
+<form role="dialog" aria-modal="true" aria-labelledby="km-pw-h" class="km-dlg" onSubmit="{{pwSave}}" style="width: 100%; max-width: 420px; background: #FFFDF9; color: #47413A; border-radius: 18px; box-shadow: 0 20px 48px rgba(58,53,47,.35); padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+<div>
+<h2 id="km-pw-h" style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.4">เปลี่ยนรหัสผ่าน</h2>
+<p style="margin: 4px 0 0; font-size: 13px; color: #7A6E63">บัญชี {{pw.user}} · รหัสผ่านใหม่อย่างน้อย 8 ตัวอักษร</p>
+</div>
+<input type="text" name="username" autocomplete="username" value="{{pw.user}}" readonly hidden>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 600">รหัสผ่านปัจจุบัน
+<input id="km-pw-cur" class="km-pw-in" type="{{pw.type}}" autocomplete="current-password" value="{{pw.cur}}" onInput="{{pwSetCur}}">
+</label>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 600">รหัสผ่านใหม่
+<input class="km-pw-in" type="{{pw.type}}" autocomplete="new-password" value="{{pw.nw}}" onInput="{{pwSetNew}}">
+</label>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 600">ยืนยันรหัสผ่านใหม่
+<input class="km-pw-in" type="{{pw.type}}" autocomplete="new-password" value="{{pw.cf}}" onInput="{{pwSetCf}}">
+</label>
+<label style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #5E554C"><input type="checkbox" checked="{{pw.show}}" onChange="{{pwToggleShow}}" style="width: 18px; height: 18px; margin: 0">แสดงรหัสผ่าน</label>
+<template data-sc="if" value="{{pw.err}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 13px; line-height: 1.5; background: #FBE3DF; color: #8A2F2A; border-radius: 10px; padding: 8px 12px">{{pw.err}}</p></template>
+<div style="display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; margin-top: 4px">
+<button type="button" onClick="{{pwCancel}}" style="min-height: 44px; padding: 0 20px; border: 1px solid #DED4C1; border-radius: 9999px; background: #F6F3EE; color: #47413A; font-size: 15px">ยกเลิก</button>
+<button type="submit" disabled="{{pw.busy}}" style="min-height: 44px; padding: 0 24px; border: 0; border-radius: 9999px; background: #47413A; color: #F6F3EE; font-size: 15px; font-weight: 600">{{pw.okLabel}}</button>
+</div>
+</form>
+</div>
+</template>
 </template>
 <script src="js/morphdom.min.js"></script>
 <script src="js/runtime.js"></script>
@@ -1063,13 +1098,31 @@ if (e.target.closest('#adm-nav a') || !e.target.closest('.nav-wrap')) this.setSt
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.state.navOpen) this.setState({ navOpen: false }); });
 if (!kmToken.get()) { this.toLogin(); return; }
 window.addEventListener('resize', () => this.scheduleFit());
-document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (this.state.dlg) this.closeDlg(false); else if (this.state.ext && !this.state.ext.busy) this.setState({ ext: null }); });
+document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (this.state.dlg) this.closeDlg(false); else if (this.state.ext && !this.state.ext.busy) this.setState({ ext: null }); else if (this.state.pw && !this.state.pw.busy) this.setState({ pw: null }); });
 ['pointerdown', 'pointerover'].forEach((t) => document.addEventListener(t, (e) => this.onPointer(e), { passive: true }));
 this.load();
 this.loadStats('1m');
 this.loadPhotos();
 this.loadPricing();
 this.timer = setInterval(() => { if (!document.hidden) this.load(true); }, 120000);
+}
+savePw() {
+const p = this.state.pw;
+if (!p || p.busy) return;
+const err = (m) => this.setState({ pw: Object.assign({}, this.state.pw, { err: m }) });
+if (!p.cur) return err('กรุณากรอกรหัสผ่านปัจจุบัน');
+if (String(p.nw).length < 8) return err('รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร');
+if (p.nw !== p.cf) return err('รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน');
+if (p.nw === p.cur) return err('รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสผ่านปัจจุบัน');
+this.setState({ pw: Object.assign({}, p, { busy: true, err: '' }) });
+kmApi('changeMyPassword', kmToken.get(), p.cur, p.nw)
+.then((msg) => { this.setState({ pw: null }); this.say(msg || 'เปลี่ยนรหัสผ่านเรียบร้อย'); })
+.catch((e) => {
+if (this.fail(e)) return;
+const m = String((e && e.message) || e);
+err(/ไม่รู้จักคำสั่ง/.test(m) ? 'ระบบหลังบ้านยังไม่เปิดให้เปลี่ยนรหัสผ่านจากหน้านี้ ต้องติดตั้งไฟล์ AdminPassword.gs ใน Apps Script ก่อน' : m.replace(/^BUSY:\s*/, ''));
+this.setState({ pw: Object.assign({}, this.state.pw, { busy: false }) });
+});
 }
 fail(e) {
 const m = String((e && e.message) || e);
@@ -1702,6 +1755,15 @@ okLabel: s.dlg.okLabel || 'ยืนยัน', cancelLabel: s.dlg.cancelLabel |
 okStyle: 'min-height: 44px; padding: 0 20px; border: 0; border-radius: 9999px; font-size: 15px; font-weight: 600; color: #FFFFFF; background: ' + ({ in: '#8B5E3C', out: '#848484', danger: '#B5443F', ok: '#4F7A52' }[s.dlg.kind] || '#47413A') + ';' } : null,
 dlgOk: () => this.closeDlg(true), dlgCancel: () => this.closeDlg(false),
 hasExt: !!ext, ext,
+hasPw: !!s.pw, pw: s.pw ? Object.assign({}, s.pw, { user: me.username || '', type: s.pw.show ? 'text' : 'password', okLabel: s.pw.busy ? 'กำลังบันทึก…' : 'บันทึกรหัสผ่านใหม่' }) : {},
+pwOpen: () => this.setState({ pw: { cur: '', nw: '', cf: '', show: false, err: '', busy: false } }, () => { const i = document.getElementById('km-pw-cur'); if (i) i.focus(); }),
+pwCancel: () => { if (!(this.state.pw && this.state.pw.busy)) this.setState({ pw: null }); },
+pwBackdrop: (e) => { if ((e.target === e.currentTarget || (e.target && e.target.id === 'km-pw-back')) && !(this.state.pw && this.state.pw.busy)) this.setState({ pw: null }); },
+pwSetCur: (e) => this.setState({ pw: Object.assign({}, this.state.pw, { cur: e.target.value, err: '' }) }),
+pwSetNew: (e) => this.setState({ pw: Object.assign({}, this.state.pw, { nw: e.target.value, err: '' }) }),
+pwSetCf: (e) => this.setState({ pw: Object.assign({}, this.state.pw, { cf: e.target.value, err: '' }) }),
+pwToggleShow: () => this.setState({ pw: Object.assign({}, this.state.pw, { show: !this.state.pw.show }) }),
+pwSave: (e) => { if (e && e.preventDefault) e.preventDefault(); this.savePw(); },
 extSetN: (e) => this.setExtN(e.target.value),
 extMinus: () => { const e = this.state.ext; if (e) this.setExtN(Math.max(1, (Math.floor(Number(e.n)) || 1) - 1)); },
 extPlus: () => { const e = this.state.ext; if (e) this.setExtN(Math.min(30, (Math.floor(Number(e.n)) || 1) + 1)); },
