@@ -290,6 +290,7 @@ input,select,textarea{font-family:inherit}
 <select onChange="{{setGuests}}" value="{{f.guests}}" style="height: 48px; border: 1px solid #CFC3AC; border-radius: 11px; padding: 0 16px; font-size: 17px; font-weight: 400; color: #47413A; background: #F6F3EE">
 <template data-sc="for" list="{{guestOpts}}" as="g" hint-placeholder-count="2"><option value="{{g.v}}">{{g.label}}</option></template>
 </select>
+<template data-sc="if" value="{{bedNote}}" hint-placeholder-val="{{ false }}"><span style="font-weight: 400; font-size: 13px; line-height: 1.5; color: #6B5420; background: #FBF3DC; border: 1px solid #E9C46A; border-radius: 10px; padding: 8px 12px">{{bedNote}}</span></template>
 </label>
 <label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 600">สัตว์เลี้ยงที่มาด้วย
 <select onChange="{{setPets}}" value="{{f.pets}}" style="height: 48px; border: 1px solid #CFC3AC; border-radius: 11px; padding: 0 16px; font-size: 17px; font-weight: 400; color: #47413A; background: #F6F3EE">
@@ -572,6 +573,7 @@ input,select,textarea{font-family:inherit}
 <div style="border-top: 1px solid #E6DDCB; padding-top: 16px; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
 <div style="display: flex; justify-content: space-between"><span style="color: #5E554C">จำนวนคืน</span><span style="font-weight: 600">{{sum.nights}}</span></div>
 <div style="display: flex; justify-content: space-between"><span style="color: #5E554C">ผู้เข้าพัก</span><span>{{sum.guests}}</span></div>
+<template data-sc="if" value="{{bedRow}}" hint-placeholder-val="{{ false }}"><div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #5E554C">เตียงเสริม</span><span style="text-align: right">{{bedRow}}</span></div></template>
 <div style="display: flex; justify-content: space-between"><span style="color: #5E554C">สัตว์เลี้ยง</span><span>{{f.pets}}</span></div>
 <template data-sc="if" value="{{f.arrival}}" hint-placeholder-val="{{ false }}"><div style="display: flex; justify-content: space-between"><span style="color: #5E554C">มาถึงประมาณ</span><span>{{f.arrival}}</span></div></template>
 </div>
@@ -1006,8 +1008,12 @@ const shift = (k) => { if (mob) return this.scrollMonths(k); const t = viewIdx +
 
 const ready1 = !!(room && s.ci && s.co) && !s.holdBusy;
 const cap = room ? Math.max(1, Number(room.capacity) || 1) : 2;
-const guests = String(Math.min(Number(f.guests) || 1, cap));
+const BED = Number(cfg.extraBedPrice) > 0 ? Number(cfg.extraBedPrice) : 200;   // เตียงเสริม +1 ท่าน คิดต่อคืน
+const guests = String(Math.min(Number(f.guests) || 1, cap + 1));
 const guestOpts = []; for (let i = 1; i <= cap; i++) guestOpts.push({ v: String(i), label: i + ' ท่าน' });
+guestOpts.push({ v: String(cap + 1), label: 'เตียงเสริม +1 ท่าน (' + money(BED) + ' บาท)' });
+const extraBed = !view && Number(guests) > cap;
+const bedFee = extraBed ? BED * nights : 0;
 const phoneOk = /^0\d{8,9}$/.test((f.phone || '').replace(/[-\s]/g, ''));
 const emailOk = !f.email.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim());
 const err = { first: s.tried && !f.first.trim(), last: s.tried && !f.last.trim(), phone: s.tried && !phoneOk, email: s.tried && !emailOk, arrival: s.tried && !f.arrival };
@@ -1031,7 +1037,7 @@ const left = s.holdUntil ? Math.max(0, Math.ceil((s.holdUntil - s.now) / 1000)) 
 const holdActive = inHoldStep && !!s.holdId && left > 0;
 const holdExpired = inHoldStep && (!s.holdId || left <= 0);
 const P = cfg.payment || {};
-const total = view ? Number(sv.total) || 0 : (quoted !== null ? quoted : price * nights);
+const total = view ? Number(sv.total) || 0 : (quoted !== null ? quoted : price * nights) + bedFee;
 const totalLabel = (view ? sv.nights : nights) ? (!view && qKey && !quoteReady ? 'กำลังคำนวณราคา…' : total > 0 ? '฿' + money(total) : 'แจ้งยอดหลังยืนยัน') : '—';
 const code = sv ? sv.code : '';
 const payName = view ? sv.payName : ((cfg.payMethods || {})[s.pay] || '');
@@ -1052,6 +1058,8 @@ const chat = window.kmLineChatUrl ? window.kmLineChatUrl(L) : '';
 const lineUrl = chat ? chat.replace('/R/ti/p/', '/R/oaMessage/') + '/?' + encodeURIComponent(lineSample) : '';
 return {
 doorLabel: window.kmDoorLabel ? kmDoorLabel() : 'รหัสประตู',
+bedNote: extraBed ? 'เพิ่มเตียงเสริม 1 เตียง คืนละ ' + money(BED) + ' บาท' + (nights ? ' × ' + nights + ' คืน = ฿' + money(bedFee) + ' (รวมในยอดชำระแล้ว)' : '') : '',
+bedRow: extraBed ? '+1 ท่าน · ฿' + money(BED) + ' × ' + nights + ' คืน = ฿' + money(bedFee) : '',
 lineShow: !!(chat && sv && (s.step === 5 || (s.step === 4 && st !== 'cancelled'))),
 line: {
 hid: s.step === 5 ? 'h-line5' : 'h-line4', sample: lineSample,
@@ -1125,7 +1133,7 @@ if (s.busy || s.slipReading || holdExpired) return;
 if (!s.slip) return this.setState({ slipTried: true, slipErrText: '' });
 this.setState({ busy: true, submitErr: '' });
 kmCall('publicCreateBooking', [{
-roomNo: s.room, checkIn: s.ci, checkOut: s.co, guests: Number(guests),
+roomNo: s.room, checkIn: s.ci, checkOut: s.co, guests: Number(guests), extraBed: extraBed,
 guestName: (f.first.trim() + ' ' + f.last.trim()).trim(), phone: f.phone.trim(), email: f.email.trim(),
 pets: f.pets, arrivalTime: f.arrival, note: f.note.trim(), payMethod: s.pay, holdId: s.holdId || '',
 slip: { name: s.slip.name, mimeType: s.slip.mimeType, base64: s.slip.base64 }
