@@ -160,6 +160,19 @@ th{font-weight:600;text-align:left}
 .km-dlg{animation:kmPop .16s ease-out}
 @keyframes kmPop{from{transform:scale(.96);opacity:.6}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.km-dlg{animation:none}}
+.lb-dl dt{font-size:13px;color:#7A6E63;white-space:nowrap}
+.lb-dl dd{margin:0;font-size:15px;font-weight:600;color:#3A352F;min-width:0;overflow-wrap:anywhere}
+.lb-dl .lb-sub{font-weight:400;color:#7A6E63;font-size:13px;white-space:nowrap}
+.lb-dl .lb-slot{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:28px;padding:0 8px;border-radius:8px;background:#3A352F;color:#FFFDF9;font-size:15px;font-variant-numeric:tabular-nums;box-sizing:border-box}
+.lb-dl .lb-code{font-weight:400;font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:.3px}
+@media (max-width:600px){
+ .lb-grid .lb-dl{grid-template-columns:minmax(0,1fr) !important;gap:2px !important;padding:8px 12px !important}
+ .lb-grid .lb-dl dd{margin-bottom:8px;font-size:14px}
+ .lb-grid .lb-dl dd:last-child{margin-bottom:0}
+ .lb-grid .lb-dl dt{font-size:11px}
+ .lb-grid .lb-name{font-size:16px !important}
+ .lb-grid .lb-room{font-size:13px !important}
+}
 .hd-pw-s{display:none}
 .km-pw-in{height:48px;width:100%;box-sizing:border-box;border:1px solid #CFC3AC;border-radius:11px;padding:0 16px;font-size:17px;font-weight:400;color:#47413A;background:#FFFFFF;font-family:inherit}
 </style>
@@ -317,9 +330,15 @@ Khun Mee · หลังบ้าน</a>
 <template data-sc="if" value="{{r.dayLabel}}" hint-placeholder-val="{{ true }}"><span style="{{r.dayStyle}}">{{r.dayLabel}}</span></template>
 <span style="{{r.chipStyle}}">{{r.statusName}}</span>
 </div>
-<p style="margin: 12px 0 0; font-size: 16px; font-weight: 600">{{r.guestName}}</p>
-<p style="margin: 2px 0 0; font-size: 13px; color: #7A6E63">{{r.roomName}} · {{r.code}} · <span style="white-space: nowrap">ช่องในกลอน {{r.slot}}</span></p>
-<p style="margin: 2px 0 0; font-size: 13px; color: #7A6E63">{{r.dates}}{{r.arr}}</p>
+<p class="lb-name" style="margin: 12px 0 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #3A352F">{{r.guestName}}</p>
+<p class="lb-room" style="margin: 2px 0 0; font-size: 15px; font-weight: 600; color: #7D6043">{{r.roomShow}}</p>
+<dl class="lb-dl" style="margin: 12px 0 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 16px; align-items: baseline; background: #F6F3EE; border-radius: 12px; padding: 12px 16px">
+<dt>เช็คอิน</dt><dd>{{r.ciTxt}}</dd>
+<dt>เช็คเอาท์</dt><dd>{{r.coTxt}} <span class="lb-sub">({{r.nights}} คืน)</span></dd>
+<dt>มาถึงประมาณ</dt><dd>{{r.arrTxt}}</dd>
+<dt>ช่องในกลอน</dt><dd><span class="lb-slot">{{r.slot}}</span></dd>
+<dt>รหัสการจอง</dt><dd class="lb-code">{{r.code}}</dd>
+</dl>
 <template data-sc="if" value="{{r.got}}" hint-placeholder-val="{{ true }}"><p class="lb-got" title="{{r.gotTitle}}" style="{{r.gotStyle}}"><span aria-hidden="true" style="{{r.gotDot}}"></span><span>{{r.got}}</span></p></template>
 <template data-sc="if" value="{{r.showPin}}" hint-placeholder-val="{{ true }}"><p class="lb-pin" style="margin: 12px 0 0; text-align: center; font-size: 32px; font-weight: 600; letter-spacing: 4px; font-variant-numeric: tabular-nums; color: #3A352F; background: #FFFDF9; border: 1px solid #E2D8C6; border-radius: 12px; padding: 8px 0">{{r.pin}}</p></template>
 <template data-sc="if" value="{{r.note}}" hint-placeholder-val="{{ false }}"><p style="margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: #5E554C">{{r.note}}</p></template>
@@ -1707,6 +1726,8 @@ const lbTodo = lbList.filter((r) => r.status !== 'active').length;
 const lbMsg = s.lbErr ? (/ไม่รู้จักคำสั่ง/.test(s.lbErr) ? 'ยังไม่ได้อัปเดต LobbyCode.gs ใน Apps Script (คัดลอกเวอร์ชันล่าสุดแล้ว Deploy เป็นเวอร์ชันใหม่)' : 'โหลดรหัสล็อบบี้ไม่สำเร็จ: ' + s.lbErr)
 : !lb ? '' : !lb.enabled ? 'ระบบรหัสล็อบบี้ปิดอยู่ (LC_ENABLED = false)' : !lbList.length ? 'ไม่มีแขกเช็คอินวันนี้หรือพรุ่งนี้ · ระบบจะสร้างงานให้ 1 วันก่อนแขกเข้าพัก' : '';
 const lbChip = { pending: 'background: #E9C46A; color: #3A352F;', active: 'background: #DCE8DD; color: #2F5A33;', remove: 'background: #B5443F; color: #FFFFFF;' };
+const LB_DOW = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+const lbDay = (d) => { const x = String(d || '').slice(0, 10); return x ? LB_DOW[kmDate.weekday(x)] + ' ' + kmDate.dm(x) : '—'; };
 const lbRows = lbList.map((r) => {
 const busy = s.acting === 'lb-' + r.id;
 // ป้ายวันเช็คอิน: แสดงเฉพาะเช็คอินวันนี้และพรุ่งนี้
@@ -1730,6 +1751,9 @@ gotStyle: 'margin: 8px 0 0; display: flex; align-items: center; gap: 8px; border
 gotDot: 'flex: 0 0 8px; width: 8px; height: 8px; border-radius: 9999px; background: ' + GOT[2] + ';',
 slot: r.slot, dayLabel: day[0], dayStyle: 'font-size: 13px; font-weight: 600; border-radius: 9999px; padding: 4px 12px; white-space: nowrap; ' + day[1], statusName: ({ pending: 'รอตั้งรหัสประตู', active: 'ใช้งานได้', remove: 'รอลบจากกลอน' })[r.status] || r.statusName, guestName: r.guestName, roomName: r.roomName, code: r.code,
 dates: kmDate.dm(r.checkIn) + ' – ' + kmDate.dm(r.checkOut), arr: r.arrivalTime ? ' · ถึง ' + r.arrivalTime : '',
+roomShow: (() => { const n = String(r.roomName || ''), base = n.replace(/\s*\(ห้อง\s*[^)]*\)\s*$/, ''); return /\d/.test(base) ? base : n; })(),
+ciTxt: lbDay(r.checkIn), coTxt: lbDay(r.checkOut), nights: String(Math.max(1, kmDate.diff(String(r.checkIn).slice(0, 10), String(r.checkOut).slice(0, 10)))),
+arrTxt: r.arrivalTime || 'ไม่ได้ระบุ',
 pin: r.pin, showPin: r.status !== 'remove', busy,
 note: r.status === 'pending' ? (lb.safeNote ? 'ตู้เซฟ: ' + String(r.pin).slice(-4) + ' · ' + lb.safeNote + ' · ' : '') + 'ใช้รหัสนี้ หรือใส่รหัสของคุณเองด้านล่าง'
 : r.status === 'active' ? 'ตั้งโดย ' + (r.setBy || '-') + (r.setAt ? ' · ' + r.setAt : '') + (r.bookingStatus === 'checked_in' ? ' · แขกเช็คอินแล้ว' : ' · แขกรับรหัสได้หลังเช็คอิน')
