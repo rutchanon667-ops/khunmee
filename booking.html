@@ -465,14 +465,20 @@ input,select,textarea{font-family:inherit}
 
 <template data-sc="if" value="{{isStep5}}" hint-placeholder-val="{{ false }}">
 <section aria-labelledby="h-done" class="card-hero" style="background: #F6F3EE; border-radius: 18px; padding: 40px 32px; box-sizing: border-box; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px">
-<span style="width: 72px; height: 72px; border-radius: 9999px; background: #4F7A52; display: flex; align-items: center; justify-content: center"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#F6F3EE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></span>
-<span style="font-size: 13px; font-weight: 600; background: #4F7A52; color: #F6F3EE; border-radius: 9999px; padding: 4px 12px">อนุมัติการจองแล้ว</span>
-<h2 id="h-done" style="margin: 0; font-size: 34px; font-weight: 600">การจองของคุณได้รับการยืนยัน</h2>
-<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #5E554C; max-width: 520px">ขอบคุณคุณ{{f.first}} แอดมินตรวจสลิปและยืนยันห้องให้แล้ว ดาวน์โหลดใบเสร็จเก็บไว้ได้จากด้านล่าง</p>
+<span style="{{stay.iconStyle}}"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#F6F3EE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></span>
+<span style="{{stay.badgeStyle}}">{{stay.badge}}</span>
+<h2 id="h-done" style="margin: 0; font-size: 34px; font-weight: 600">{{stay.title}}</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #5E554C; max-width: 520px">{{stay.lead}}</p>
+<div class="bk-stay" role="status" style="{{stay.boxStyle}}">
+<span style="font-size: 14px; font-weight: 600; color: {{stay.fg}}">{{stay.kicker}}</span>
+<span style="font-size: 40px; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; color: {{stay.fg}}">{{stay.big}}</span>
+<span style="font-size: 15px; line-height: 1.5; color: #47413A">{{stay.when}}</span>
+<span style="font-size: 13px; color: #7A6E63">{{stay.note}}</span>
+</div>
 <div style="margin-top: 4px; display: flex; justify-content: center; background: #FFFDF9; border: 1px solid #E2D8C6; border-radius: 12px; padding: 12px 28px">
 <span style="display: flex; flex-direction: column; text-align: center"><span style="font-size: 13px; color: #5E554C">รหัสการจอง</span><span style="font-size: 26px; font-weight: 600; letter-spacing: 1px; font-variant-numeric: tabular-nums; color: #47413A">{{code}}</span></span>
 </div>
-<template data-sc="if" value="{{hasEmail}}" hint-placeholder-val="{{ true }}">
+<template data-sc="if" value="{{hasEmailSoon}}" hint-placeholder-val="{{ true }}">
 <p style="margin: 4px 0 0; font-size: 14px; color: #5E554C; background: #EDE6D7; border-radius: 11px; padding: 12px 16px; display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#47413A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>ระบบจะส่งอีเมลเตือนไปที่ {{f.email}} 1 วันก่อนเช็คอิน</p>
 </template>
 </section>
@@ -502,6 +508,7 @@ input,select,textarea{font-family:inherit}
 </template>
 <p class="bk-hint" aria-hidden="true">ปัดดูใบเสร็จ ›</p>
 <div class="bk-pair bk-swipe bk-full">
+<template data-sc="if" value="{{showHowto}}" hint-placeholder-val="{{ true }}">
 <section aria-labelledby="h-howto" class="card" style="background: #F6F3EE; border-radius: 18px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
 <h2 id="h-howto" style="margin: 0; font-size: 21px; font-weight: 600">วิธีเช็คอินด้วยตัวเอง</h2>
 <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #5E554C">ง่าย ๆ 4 ขั้นตอน ผ่าน LINE OA ของที่พัก</p>
@@ -510,6 +517,7 @@ input,select,textarea{font-family:inherit}
 </a>
 <p style="margin: 0; font-size: 13px; color: #7A6E63">แตะที่ภาพเพื่อดูขนาดใหญ่</p>
 </section>
+</template>
 <section aria-labelledby="h-receipt" class="card" style="background: #F6F3EE; border-radius: 18px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
 <h2 id="h-receipt" style="margin: 0; font-size: 21px; font-weight: 600">ใบเสร็จรับเงิน</h2>
@@ -808,7 +816,7 @@ this.release();
 this.lastPoll = Date.now(); this.pollStart = Date.now();
 const base = { lkBusy: false, lkOpen: false, lkCode: '', lkPhone: '', lkErr: '', doneNote: '', saved, statusMsg: '',
 f: Object.assign({}, this.state.f, { first, email: saved.email, phone, pets: saved.pets, arrival: '' }) };
-if (done) this.setState(Object.assign(base, { step: 5, bkStatus: 'confirmed', receipt: b.receipt || null }));
+if (done) this.setState(Object.assign(base, { step: 5, bkStatus: 'confirmed', rawSt: b.status, receipt: b.receipt || null }));
 else if (b.status === 'cancelled') this.setState(Object.assign(base, { step: 4, bkStatus: 'cancelled', refundStatus: b.refundStatus || '', refundAmount: Number(b.refundAmount) || 0 }));
 else this.setState(Object.assign(base, { step: 4, bkStatus: 'pending' }));
 window.scrollTo(0, 0);
@@ -842,7 +850,7 @@ if (['confirmed', 'checked_in', 'checked_out'].indexOf(b.status) >= 0) {
 const saved = Object.assign({}, sv, { status: 'confirmed' });
 this.saveLocal(saved);
 if (this.state.step !== 5) window.scrollTo(0, 0);
-return this.setState({ checking: false, step: 5, bkStatus: 'confirmed', saved, receipt: b.receipt || null, lastCheck, statusMsg: '' });
+return this.setState({ checking: false, step: 5, bkStatus: 'confirmed', rawSt: b.status, saved, receipt: b.receipt || null, lastCheck, statusMsg: '' });
 }
 if (b.status === 'cancelled') return this.setState({ checking: false, step: 4, bkStatus: 'cancelled', lastCheck, statusMsg: '', refundStatus: b.refundStatus || '', refundAmount: Number(b.refundAmount) || 0 });
 this.setState({ checking: false, step: 4, bkStatus: 'pending', lastCheck, statusMsg: quiet ? '' : 'ยังรอแอดมินตรวจสอบสลิปอยู่ ระบบจะเปลี่ยนหน้าให้เองเมื่ออนุมัติ' });
@@ -1051,6 +1059,36 @@ const refundDone = s.refundStatus === 'refunded' ? 'ที่พักคืน�
 : s.refundStatus === 'none' ? 'คำขอคืนเงินของการจองนี้ปิดแล้ว หากมีข้อสงสัยกรุณาติดต่อที่พัก'
 : s.refundStatus === 'requested' && rSent ? 'แจ้งขอเงินคืนแล้ว' + (rAmt ? ' ยอด ฿' + money(rAmt) : '') + ' ที่พักจะโอนคืนตามบัญชีที่แจ้ง และติดต่อกลับทางเบอร์โทรที่ใช้จอง' : '';
 
+// สถานะการเข้าพัก (หน้ายืนยันแล้ว): นับถอยหลังถึงวันเข้าพัก / กำลังเข้าพัก / เข้าพักเสร็จสิ้นแล้ว
+const stay = (() => {
+const ci = sv ? String(sv.ci || '').slice(0, 10) : '', co = sv ? String(sv.co || '').slice(0, 10) : '';
+const td = (s.cfg && s.cfg.today) || (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
+const ok = /^\d{4}-\d{2}-\d{2}$/.test(ci) && /^\d{4}-\d{2}-\d{2}$/.test(co);
+const nn = ok ? kmDate.diff(ci, co) : 0;
+const range = ok ? kmDate.short(ci) + ' – ' + kmDate.short(co) + ' (' + nn + ' คืน)' : '';
+const past = s.rawSt === 'checked_out' || (ok && td > co);
+const phase = past ? 'past' : ok && td >= ci ? 'stay' : 'before';
+const C = { before: ['#4F7A52', '#E7EFE5', '#A9C2A6', '#2F5A33'], stay: ['#8B5E3C', '#F3E8DD', '#D6B79A', '#6B4226'], past: ['#848484', '#EFEDEA', '#D2CCC4', '#5E554C'] }[phase];
+const dIn = ok ? kmDate.diff(td, ci) : 0, dAgo = ok ? Math.max(0, kmDate.diff(co, td)) : 0;
+const o = { phase, past,
+iconStyle: 'width: 72px; height: 72px; border-radius: 9999px; background: ' + C[0] + '; display: flex; align-items: center; justify-content: center',
+badgeStyle: 'font-size: 13px; font-weight: 600; background: ' + C[0] + '; color: #FFFFFF; border-radius: 9999px; padding: 4px 12px',
+boxStyle: 'margin-top: 4px; width: 100%; max-width: 420px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 4px; background: ' + C[1] + '; border: 1px solid ' + C[2] + '; border-radius: 16px; padding: 16px 20px',
+fg: C[3] };
+if (phase === 'before') Object.assign(o, { badge: 'อนุมัติการจองแล้ว', title: 'การจองของคุณได้รับการยืนยัน',
+lead: 'ขอบคุณคุณ' + f.first + ' ห้องพักพร้อมรอคุณแล้ว ดาวน์โหลดใบเสร็จเก็บไว้ได้จากด้านล่าง',
+kicker: dIn <= 0 ? 'ถึงวันเข้าพักแล้ว' : 'นับถอยหลังถึงวันเข้าพัก', big: dIn <= 0 ? 'วันนี้' : dIn === 1 ? 'พรุ่งนี้' : 'อีก ' + dIn + ' วัน',
+when: range, note: 'เปิดหน้านี้ได้ทุกเมื่อด้วยรหัสการจองและเบอร์โทร' });
+else if (phase === 'stay') Object.assign(o, { badge: 'กำลังเข้าพัก', title: 'ขอให้พักผ่อนให้สบายนะครับ',
+lead: 'คุณ' + f.first + ' กำลังเข้าพักอยู่ ดาวน์โหลดใบเสร็จได้จากด้านล่าง',
+kicker: 'เช็คเอาท์', big: co === td ? 'วันนี้' : kmDate.diff(td, co) === 1 ? 'พรุ่งนี้' : 'อีก ' + kmDate.diff(td, co) + ' วัน',
+when: range, note: 'เช็คเอาท์ก่อน 12:00 น. ของวันเช็คเอาท์' });
+else Object.assign(o, { badge: 'เข้าพักเสร็จสิ้นแล้ว', title: 'ขอบคุณที่มาพักกับเรา',
+lead: 'การเข้าพักนี้ผ่านมาแล้ว ดาวน์โหลดใบเสร็จได้ทุกเมื่อจากด้านล่าง',
+kicker: 'ผ่านมาแล้ว', big: dAgo <= 0 ? 'วันนี้' : dAgo === 1 ? 'เมื่อวาน' : dAgo + ' วัน',
+when: range, note: 'หวังว่าจะได้ต้อนรับคุณและน้อง ๆ อีกครั้ง' });
+return o;
+})();
 const L = cfg.line || {};
 const lineSample = sv ? sv.code + ' ' + String(sv.phone || '').replace(/[^0-9+]/g, '') : '';
 // เปิดแชท OA พร้อมข้อความ "รหัสการจอง เบอร์โทร" (https://line.me/R/oaMessage/@id/?ข้อความ)
@@ -1060,7 +1098,8 @@ return {
 doorLabel: window.kmDoorLabel ? kmDoorLabel() : 'รหัสประตู',
 bedNote: extraBed ? 'เพิ่มเตียงเสริม 1 เตียง คืนละ ' + money(BED) + ' บาท' + (nights ? ' × ' + nights + ' คืน = ฿' + money(bedFee) + ' (รวมในยอดชำระแล้ว)' : '') : '',
 bedRow: extraBed ? '+1 ท่าน · ฿' + money(BED) + ' × ' + nights + ' คืน = ฿' + money(bedFee) : '',
-lineShow: !!(chat && sv && (s.step === 5 || (s.step === 4 && st !== 'cancelled'))),
+lineShow: !!(chat && sv && ((s.step === 5 && !stay.past) || (s.step === 4 && st !== 'cancelled'))),
+stay, showHowto: !stay.past, hasEmailSoon: !!(view && sv.email) && stay.phase === 'before',
 line: {
 hid: s.step === 5 ? 'h-line5' : 'h-line4', sample: lineSample,
 out: () => this.markLineOut(), copy: () => this.copyText(lineSample, 'lineCopied'), copyLabel: s.lineCopied ? 'คัดลอกแล้ว' : 'คัดลอก',
