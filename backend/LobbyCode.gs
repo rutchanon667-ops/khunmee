@@ -48,10 +48,11 @@ const LC_ARRIVAL_SLOTS = ['14:00–16:00', '16:00–18:00', '18:00–20:00', '20
 SHEETS.lobbyCodes = {
   name: 'LobbyCodes',
   headers: ['id', 'bookingId', 'code', 'roomNo', 'guestName', 'checkIn', 'checkOut', 'slot', 'pin', 'status',
-            'createdAt', 'setAt', 'setBy', 'removeAt', 'removedAt', 'removedBy', 'notified']
+            'createdAt', 'setAt', 'setBy', 'removeAt', 'removedAt', 'removedBy', 'notified',
+            'guestGotAt', 'guestLastAt', 'guestGotCount']   // ลูกค้าได้รับรหัสทาง LINE ครั้งแรก / ล่าสุด / กี่ครั้ง
 };
 const LC_OPEN_ = ['pending', 'active'];             // รหัสที่ยังเป็นของการจองนั้น
-const LC_STATUS_TH_ = { pending: 'รอตั้งในกลอน', active: 'ใช้งานได้', remove: 'รอลบจากกลอน', removed: 'ลบแล้ว' };
+const LC_STATUS_TH_ = { pending: 'รอตั้งรหัสประตู', active: 'ใช้งานได้', remove: 'รอลบจากกลอน', removed: 'ลบแล้ว' };
 
 /* =========================================================
  * ติดตั้ง
@@ -696,6 +697,7 @@ function lcGuestMsg_(b, st) {
     rows.push({ type: 'text', text: 'รหัสนี้ใช้เปิดประตูล็อบบี้ กรุณาอย่าส่งต่อให้ผู้อื่น', size: 'xs', color: '#7A6E63', wrap: true, margin: 'md' });
     const buttons = [];
     if (st.step === 'open' && lgCheckinUrl_(b)) buttons.push({ label: 'เช็คอิน', uri: lgCheckinUrl_(b), primary: true, color: LG_GREEN_ });
+    lcMarkGot_(r.id);
     return lineCard_({
       title: 'รหัสเข้าล็อบบี้', subtitle: roomLabel_(b.roomNo) + ' · การจอง ' + b.code,
       color: LG_DARK_, textColor: LG_PAPER_,
@@ -929,6 +931,21 @@ function checkLineNotify() {
 /* =========================================================
  * หน้าแอดมินบนเว็บ: ดูและจัดการรหัสล็อบบี้ (เหมือนใน LINE)
  * ========================================================= */
+/** บันทึกว่าลูกค้าได้รับรหัสทาง LINE (ครั้งแรก ล่าสุด จำนวนครั้ง) ไม่ให้การส่งรหัสล้มถ้าบันทึกไม่ได้ */
+function lcMarkGot_(id) {
+  try {
+    withLock_(() => {
+      const r = lcRows_().find(x => String(x.id) === String(id));
+      if (!r) return;
+      const now = new Date();
+      if (!(r.guestGotAt instanceof Date) && !String(r.guestGotAt || '').trim()) r.guestGotAt = now;
+      r.guestLastAt = now;
+      r.guestGotCount = (Number(r.guestGotCount) || 0) + 1;
+      lcWrite_(r);
+    });
+  } catch (e) { console.error('บันทึกการรับรหัสล็อบบี้: ' + e); }
+}
+
 function lcWho_(me) { return (unsafe_(me.fullname) || me.username) + ' (หลังบ้าน)'; }
 
 function adminLobbyList(token) {
@@ -937,6 +954,8 @@ function adminLobbyList(token) {
   const bookings = {};
   readTable_('bookings').forEach(b => { bookings[String(b.id)] = b; });
   const today = today_();
+  const linked = {};
+  try { lgLinks_().forEach(x => { if (String(x.userId || '').trim()) linked[String(x.bookingId)] = true; }); } catch (e) {}
   const rows = lcRows_().filter(r => ['pending', 'active', 'remove'].indexOf(String(r.status)) >= 0).map(r => {
     const b = bookings[String(r.bookingId)] || {};
     const roomNo = String(r.roomNo).replace(/^'/, '');
@@ -946,7 +965,9 @@ function adminLobbyList(token) {
       checkIn: strDate_(r.checkIn), checkOut: strDate_(r.checkOut), arrivalTime: lcArrivalText_(b.arrivalTime),
       bookingStatus: String(b.status || ''), setBy: unsafe_(r.setBy), setAt: fmt_(r.setAt),
       removeReason: String(r.status) === 'remove' ? lcRemoveReason_(r) : '',
-      arrivesToday: strDate_(r.checkIn) === today
+      arrivesToday: strDate_(r.checkIn) === today,
+      lineLinked: !!linked[String(r.bookingId)],
+      guestGotAt: fmt_(r.guestGotAt), guestLastAt: fmt_(r.guestLastAt), guestGotCount: Number(r.guestGotCount) || 0
     };
   });
   const order = { pending: 0, remove: 1, active: 2 };
