@@ -31,6 +31,19 @@
  *   แก้รหัสเองได้ที่คอลัมน์ pin ก่อนกด "ตั้งรหัสล็อบบี้" (ต้องเป็นตัวเลข 6–8 หลัก)
  **********************************************************/
 
+/***** ตรวจลำดับไฟล์: ไฟล์นี้ต้องอยู่ใต้ Code.gs, SelfCheckin.gs และ LineGuest.gs *****/
+(function () {
+  const need = [
+    ['Code', typeof SHEETS !== 'undefined' && typeof API_ACTIONS !== 'undefined'],
+    ['SelfCheckin', typeof scState_ === 'function'],
+    ['LineGuest', typeof lgDoorCard_ === 'function']
+  ].filter(x => !x[1]).map(x => x[0]);
+  if (need.length) {
+    throw new Error('ไฟล์ LobbyCode อยู่ผิดตำแหน่ง: ต้องย้ายไปไว้ใต้ไฟล์ ' + need.join(', ') +
+      ' ในรายการไฟล์ทางซ้าย (กด ⋮ ข้างชื่อไฟล์ LobbyCode → Move file down) แล้วกดบันทึก');
+  }
+})();
+
 /***** ตั้งค่า *****/
 const LC_ENABLED = true;               // false = กลับไปใช้รหัสประตูรายห้อง (คอลัมน์ doorCode ในแท็บ Rooms) แบบเดิม
 const LC_PREP_DAYS = 1;                // สุ่มรหัสและส่งงานให้แอดมินก่อนวันเข้าพักกี่วัน
