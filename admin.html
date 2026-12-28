@@ -42,6 +42,8 @@ th{font-weight:600;text-align:left}
  .lb-grid>li>div:first-child>span{font-size:11px !important;padding:4px 8px !important}
  .lb-grid>li p{font-size:12px !important}
  .lb-grid>li p:nth-of-type(1){font-size:14px !important}
+ .lb-grid .lb-got{font-size:12px !important;padding:8px !important;align-items:flex-start !important}
+ .lb-grid .lb-got>span:first-child{margin-top:4px}
  .lb-grid .lb-pin{font-size:22px !important;letter-spacing:2px !important;padding:8px 4px !important}
  .lb-grid button{min-height:40px !important;font-size:13px !important;padding:0 8px !important}
  .lb-grid .lb-own{flex-direction:column !important;gap:8px !important}
@@ -318,9 +320,10 @@ Khun Mee · หลังบ้าน</a>
 <p style="margin: 12px 0 0; font-size: 16px; font-weight: 600">{{r.guestName}}</p>
 <p style="margin: 2px 0 0; font-size: 13px; color: #7A6E63">{{r.roomName}} · {{r.code}} · <span style="white-space: nowrap">ช่องในกลอน {{r.slot}}</span></p>
 <p style="margin: 2px 0 0; font-size: 13px; color: #7A6E63">{{r.dates}}{{r.arr}}</p>
+<template data-sc="if" value="{{r.got}}" hint-placeholder-val="{{ true }}"><p class="lb-got" title="{{r.gotTitle}}" style="{{r.gotStyle}}"><span aria-hidden="true" style="{{r.gotDot}}"></span><span>{{r.got}}</span></p></template>
 <template data-sc="if" value="{{r.showPin}}" hint-placeholder-val="{{ true }}"><p class="lb-pin" style="margin: 12px 0 0; text-align: center; font-size: 32px; font-weight: 600; letter-spacing: 4px; font-variant-numeric: tabular-nums; color: #3A352F; background: #FFFDF9; border: 1px solid #E2D8C6; border-radius: 12px; padding: 8px 0">{{r.pin}}</p></template>
 <template data-sc="if" value="{{r.note}}" hint-placeholder-val="{{ false }}"><p style="margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: #5E554C">{{r.note}}</p></template>
-<template data-sc="if" value="{{r.canConfirm}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{r.confirm}}" disabled="{{r.busy}}" style="margin-top: 12px; width: 100%; min-height: 44px; border: 0; border-radius: 9999px; background: #4F7A52; color: #F6F3EE; font-size: 15px; font-weight: 600; cursor: pointer">ตั้งในกลอนและตู้เซฟแล้ว</button></template>
+<template data-sc="if" value="{{r.canConfirm}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{r.confirm}}" disabled="{{r.busy}}" style="margin-top: 12px; width: 100%; min-height: 44px; border: 0; border-radius: 9999px; background: #4F7A52; color: #F6F3EE; font-size: 15px; font-weight: 600; cursor: pointer">ตั้งรหัสล็อบบี้</button></template>
 <template data-sc="if" value="{{r.canOwn}}" hint-placeholder-val="{{ true }}">
 <form class="lb-own" onSubmit="{{r.saveOwn}}" style="margin-top: 12px; display: flex; gap: 8px; align-items: stretch">
 <label style="flex: 1 1 auto; min-width: 0"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{r.ownLabel}} ช่อง {{r.slot}}</span><input type="text" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="{{r.ownLabel}} (6–8 หลัก)" value="{{r.own}}" onInput="{{r.setOwn}}" style="width: 100%; box-sizing: border-box; min-height: 44px; border: 1px solid #CFC3AC; border-radius: 9999px; padding: 0 16px; font-size: 16px; background: #FFFDF9; color: #47413A; font-variant-numeric: tabular-nums"></label>
@@ -1714,7 +1717,18 @@ const day = ci === lbToday ? ['เช็คอินวันนี้', 'backgr
 : ['', ''];
 const own = (s.lbOwn && s.lbOwn[r.id]) || '';
 const setOwnVal = (v) => this.setState({ lbOwn: Object.assign({}, this.state.lbOwn, { [r.id]: v }) });
-return { slot: r.slot, dayLabel: day[0], dayStyle: 'font-size: 13px; font-weight: 600; border-radius: 9999px; padding: 4px 12px; white-space: nowrap; ' + day[1], statusName: r.statusName, guestName: r.guestName, roomName: r.roomName, code: r.code,
+// ลูกค้าได้รับรหัสทาง LINE แล้วหรือยัง (ไม่แสดงกับรหัสที่รอลบ)
+const gotN = Number(r.guestGotCount) || 0;
+const gotWhen = (x) => x ? kmDate.dm(String(x).slice(0, 10)) + ' ' + String(x).slice(11, 16) : '';
+const gotK = r.status === 'remove' ? '' : (r.guestGotAt || gotN) ? 'got' : r.lineLinked ? 'wait' : 'nolink';
+const GOT = { got: ['#DCE8DD', '#2F5A33', '#4F7A52'], wait: ['#FBF3DC', '#6B5420', '#E9B949'], nolink: ['#EFE9DD', '#5E554C', '#A89C8E'] }[gotK] || [];
+const got = gotK === 'got' ? 'ได้รับรหัสแล้ว' + (r.guestGotAt ? ' · ' + gotWhen(r.guestGotAt) : '') + (gotN > 1 ? ' · ดู ' + gotN + ' ครั้ง' : '')
+: gotK === 'wait' ? 'ยังไม่ได้รับรหัส' + (r.status === 'pending' ? ' · รอแอดมินตั้งรหัส' : r.bookingStatus !== 'checked_in' ? ' · ลูกค้ายังไม่เช็คอิน' : ' · ยังไม่ได้กดรับใน LINE')
+: gotK === 'nolink' ? 'ยังไม่เชื่อม LINE · รับรหัสไม่ได้ โทรแจ้งลูกค้า' : '';
+return { got, gotTitle: gotK === 'got' && r.guestLastAt ? 'ล่าสุด ' + gotWhen(r.guestLastAt) : '',
+gotStyle: 'margin: 8px 0 0; display: flex; align-items: center; gap: 8px; border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 600; line-height: 1.4; background: ' + GOT[0] + '; color: ' + GOT[1] + ';',
+gotDot: 'flex: 0 0 8px; width: 8px; height: 8px; border-radius: 9999px; background: ' + GOT[2] + ';',
+slot: r.slot, dayLabel: day[0], dayStyle: 'font-size: 13px; font-weight: 600; border-radius: 9999px; padding: 4px 12px; white-space: nowrap; ' + day[1], statusName: ({ pending: 'รอตั้งรหัสประตู', active: 'ใช้งานได้', remove: 'รอลบจากกลอน' })[r.status] || r.statusName, guestName: r.guestName, roomName: r.roomName, code: r.code,
 dates: kmDate.dm(r.checkIn) + ' – ' + kmDate.dm(r.checkOut), arr: r.arrivalTime ? ' · ถึง ' + r.arrivalTime : '',
 pin: r.pin, showPin: r.status !== 'remove', busy,
 note: r.status === 'pending' ? (lb.safeNote ? 'ตู้เซฟ: ' + String(r.pin).slice(-4) + ' · ' + lb.safeNote + ' · ' : '') + 'ใช้รหัสนี้ หรือใส่รหัสของคุณเองด้านล่าง'
