@@ -470,7 +470,7 @@ input,select,textarea{font-family:inherit}
 <h2 id="h-done" style="margin: 0; font-size: 34px; font-weight: 600">{{stay.title}}</h2>
 <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #5E554C; max-width: 520px">{{stay.lead}}</p>
 <div class="bk-stay" role="status" style="{{stay.boxStyle}}">
-<span style="font-size: 14px; font-weight: 600; color: {{stay.fg}}">{{stay.kicker}}</span>
+<template data-sc="if" value="{{stay.kicker}}" hint-placeholder-val="{{ true }}"><span style="font-size: 14px; font-weight: 600; color: {{stay.fg}}">{{stay.kicker}}</span></template>
 <span style="font-size: 40px; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; color: {{stay.fg}}">{{stay.big}}</span>
 <span style="font-size: 15px; line-height: 1.5; color: #47413A">{{stay.when}}</span>
 <span style="font-size: 13px; color: #7A6E63">{{stay.note}}</span>
@@ -1079,13 +1079,13 @@ if (phase === 'before') Object.assign(o, { badge: 'อนุมัติกา�
 lead: 'ขอบคุณคุณ' + f.first + ' ห้องพักพร้อมรอคุณแล้ว ดาวน์โหลดใบเสร็จเก็บไว้ได้จากด้านล่าง',
 kicker: dIn <= 0 ? 'ถึงวันเข้าพักแล้ว' : 'นับถอยหลังถึงวันเข้าพัก', big: dIn <= 0 ? 'วันนี้' : dIn === 1 ? 'พรุ่งนี้' : 'อีก ' + dIn + ' วัน',
 when: range, note: 'เปิดหน้านี้ได้ทุกเมื่อด้วยรหัสการจองและเบอร์โทร' });
-else if (phase === 'stay') Object.assign(o, { badge: 'กำลังเข้าพัก', title: 'ขอให้พักผ่อนให้สบายนะครับ',
-lead: 'คุณ' + f.first + ' กำลังเข้าพักอยู่ ดาวน์โหลดใบเสร็จได้จากด้านล่าง',
+else if (phase === 'stay') Object.assign(o, { badge: 'เช็คอินแล้ว', title: 'ขอให้พักผ่อนให้สบายนะครับ',
+lead: 'คุณ' + f.first + ' เช็คอินแล้ว ดาวน์โหลดใบเสร็จได้จากด้านล่าง',
 kicker: 'เช็คเอาท์', big: co === td ? 'วันนี้' : kmDate.diff(td, co) === 1 ? 'พรุ่งนี้' : 'อีก ' + kmDate.diff(td, co) + ' วัน',
 when: range, note: 'เช็คเอาท์ก่อน 12:00 น. ของวันเช็คเอาท์' });
-else Object.assign(o, { badge: 'เข้าพักเสร็จสิ้นแล้ว', title: 'ขอบคุณที่มาพักกับเรา',
-lead: 'การเข้าพักนี้ผ่านมาแล้ว ดาวน์โหลดใบเสร็จได้ทุกเมื่อจากด้านล่าง',
-kicker: 'ผ่านมาแล้ว', big: dAgo <= 0 ? 'วันนี้' : dAgo === 1 ? 'เมื่อวาน' : dAgo + ' วัน',
+else Object.assign(o, { badge: 'เช็คเอาท์แล้ว', title: 'ขอบคุณที่มาพักกับเรา',
+lead: 'การจองนี้เช็คเอาท์แล้ว ดาวน์โหลดใบเสร็จได้ทุกเมื่อจากด้านล่าง',
+kicker: '', big: 'เช็คเอาท์แล้ว',
 when: range, note: 'หวังว่าจะได้ต้อนรับคุณและน้อง ๆ อีกครั้ง' });
 return o;
 })();
