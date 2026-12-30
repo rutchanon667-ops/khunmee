@@ -918,7 +918,7 @@ const imported = ph.imported === undefined ? ph.managed : ph.imported;
 out.locked = !!cur.gallery && !imported;
 out.canUpload = !cur.videoOnly && !out.locked;
 out.canVideo = !!cur.video && !out.locked;
-out.fallback = cur.single && !list.length ? cur.fallback : '';
+out.fallback = cur.single && !list.length ? cur.fallback + (cur.key === 'map' && cur.fallback && cur.fallback.indexOf('?') < 0 ? '?v=2' : '') : '';
 out.empty = !list.length && !out.fallback && !out.locked;
 out.emptyText = cur.videoOnly ? 'ยังไม่มีวิดีโอ ส่วน "ชมบรรยากาศ" ในหน้าแรกจะซ่อนไว้จนกว่าจะเพิ่มวิดีโอ' : 'ชุดนี้ยังไม่มีรูป';
 out.vLabel = cur.key === 'tour' && list.length ? 'เปลี่ยนวิดีโอ' : 'เพิ่มวิดีโอ';
@@ -938,8 +938,8 @@ setCover: () => this.phAct(kmApi('adminPhotoCover', t, p.id)),
 del: () => this.ask({ kind: 'danger', title: 'ลบ' + (p.video ? 'วิดีโอ' : 'รูป') + 'ที่ ' + (i + 1) + ' ของ' + cur.label + ' ?', lines: [p.cover ? 'รูปนี้เป็นรูปปก รูปถัดไปจะเป็นรูปปกแทน' : (cur.single && cur.fallback ? 'หน้าเว็บจะกลับไปใช้รูปเดิมของเว็บ' : (p.video ? 'วิดีโอ' : 'รูป') + 'จะหายจากหน้าเว็บภายในประมาณ 1 นาที'), p.drive ? 'ไฟล์จะย้ายไปถังขยะของ Google Drive (กู้คืนได้ 30 วัน)' : ''].filter(String),
 okLabel: p.video ? 'ลบวิดีโอ' : 'ลบรูป', cancelLabel: 'ยกเลิก', onOk: () => this.phAct(kmApi('adminPhotoDelete', t, p.id)) }) }));
 const up = s.phUp;
-out.upLabel = up ? 'กำลังอัปโหลด ' + up.done + '/' + up.total + '…' : cur.single ? (list.length ? 'เปลี่ยนรูป' : 'อัปโหลดรูปใหม่') : 'เพิ่มรูป';
-out.hint = out.locked ? '' : cur.videoOnly ? 'แสดงเป็นส่วน "ชมบรรยากาศ" ในหน้าแรก (วิดีโอ 1 คลิป ใส่ใหม่จะแทนคลิปเดิม)' : cur.single ? 'อัปโหลดรูปใหม่จะแทนรูปเดิม' : cur.room ? 'รูปปกแสดงบนการ์ดห้องในหน้าแรกและหน้าจอง · เลือกได้หลายรูปพร้อมกัน · ใส่วิดีโอ YouTube ได้' : cur.key === 'extra' ? 'รูปชุดนี้ต่อท้ายรูปของทุกห้อง' : 'รูป 3 รูปแรกแสดงในส่วนห้องนั่งเล่นของหน้าแรก · ใส่วิดีโอ YouTube ได้';
+out.upLabel = up ? 'กำลังอัปโหลด ' + up.done + '/' + up.total + '…' : cur.key === 'map' ? 'เปลี่ยนรูปแผนที่' : cur.single ? (list.length ? 'เปลี่ยนรูป' : 'อัปโหลดรูปใหม่') : 'เพิ่มรูป';
+out.hint = out.locked ? '' : cur.key === 'map' ? 'แสดงในส่วน "การเดินทางมาที่พัก" บนหน้าแรก · อัปโหลดรูปใหม่จะแทนแผนที่เดิม (ใช้ไฟล์ JPG หรือ PNG)' : cur.videoOnly ? 'แสดงเป็นส่วน "ชมบรรยากาศ" ในหน้าแรก (วิดีโอ 1 คลิป ใส่ใหม่จะแทนคลิปเดิม)' : cur.single ? 'อัปโหลดรูปใหม่จะแทนรูปเดิม' : cur.room ? 'รูปปกแสดงบนการ์ดห้องในหน้าแรกและหน้าจอง · เลือกได้หลายรูปพร้อมกัน · ใส่วิดีโอ YouTube ได้' : cur.key === 'extra' ? 'รูปชุดนี้ต่อท้ายรูปของทุกห้อง' : 'รูป 3 รูปแรกแสดงในส่วนห้องนั่งเล่นของหน้าแรก · ใส่วิดีโอ YouTube ได้';
 out.upStyle = 'position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: ' + (busy ? 'wait' : 'pointer') + '; background: ' + (busy ? '#B8AFA3' : '#4F7A52') + '; color: #FFFFFF;';
 out.upload = (e) => { let f = Array.prototype.slice.call(e.target.files || []); const set = cur.key; e.target.value = ''; if (cur.single) f = f.slice(-1); this.phUpload(f, set); };
 return out;
