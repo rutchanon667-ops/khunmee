@@ -1039,6 +1039,36 @@ this.flashT = setTimeout(() => this.setState({ calFlash: '' }), 3200);
 loadHL() {
 try { const v = JSON.parse(localStorage.getItem('km_cal_hl') || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; }
 }
+/* วันที่ควรไฮไลต์ของการจอง: กำลังเข้าพัก = วันนี้ (เลื่อนตามวันจริง) · ยังไม่ถึง = วันเช็คอิน · เช็คเอาท์แล้ว = วันเช็คเอาท์ · ยกเลิก = วันเช็คอิน */
+focusDate(b) {
+const td = this.today(), ci = String(b.checkIn || '').slice(0, 10), co = String(b.checkOut || '').slice(0, 10);
+if (!ci || !co || b.status === 'cancelled') return ci || td;
+if (b.status === 'checked_out') return co;
+if (td < ci) return ci;
+if (td > co) return co;
+return td;
+}
+/* ไฮไลต์ที่ค้างไว้: ย้ายไปวันที่ควรเป็นตามสถานะการจองตอนนี้ (เช่น ลูกค้ากำลังพัก ย้ายจากวันเช็คอินไปวันนี้) */
+remapHL() {
+const hl = this.state.calHL || {}, bk = this.state.bookings || [];
+const next = {};
+let changed = false;
+Object.keys(hl).forEach((d) => {
+const v = hl[d] || {}, ids = Array.isArray(v.ids) ? v.ids : [];
+if (!ids.length) { next[d] = v; return; }
+ids.forEach((id) => {
+const b = bk.find((x) => x.id === id);
+const nd = b ? this.focusDate(b) : d;
+if (nd !== d) changed = true;
+const cur = next[nd] || { t: v.t, ids: [] };
+if (cur.ids.indexOf(id) < 0) cur.ids = cur.ids.concat([id]);
+next[nd] = cur;
+});
+});
+if (!changed) return;
+this.saveHL(next);
+this.setState({ calHL: next });
+}
 saveHL(hl) {
 try { localStorage.setItem('km_cal_hl', JSON.stringify(hl)); } catch (e) {}
 }
@@ -1165,7 +1195,7 @@ bookings.forEach((b) => { ack[b.id] = 1; });
 this.saveSet('km_bk_ack', ack);
 Object.assign(patch, { bkAck: ack, bkInit: true });
 }
-this.setState(patch);
+this.setState(patch, () => this.remapHL());
 })
 .catch((e) => { if (!this.fail(e)) this.setState({ loading: false, loadErr: 'โหลดข้อมูลไม่สำเร็จ: ' + e.message }); });
 }
@@ -1306,9 +1336,9 @@ isNew: n.k === 'confirmed', isPending: n.k === 'pending', isCancel: n.k === 'can
 iconStyle: iconBase + 'background: ' + ST[n.k].bg + '; color: ' + ST[n.k].fg + ';',
 liStyle: 'display: flex; gap: 4px; align-items: stretch; border-top: 1px solid #E6DDCB; border-radius: 12px; margin: 2px 0; ' + (n.unread ? 'background: #FFF1D0; box-shadow: inset 0 0 0 2px #E9B949;' : 'background: transparent;'),
 textStyle: 'margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: #47413A; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;' + (n.unread ? ' font-weight: 600;' : ''),
-openLabel: n.text + ' · ไปที่ปฏิทินวันที่ ' + kmDate.dm(n.date),
+openLabel: n.text + ' · ไปที่ปฏิทินวันที่ ' + kmDate.dm(n.b ? this.focusDate(n.b) : n.date),
 delLabel: 'ลบแจ้งเตือนนี้: ' + n.text,
-open: () => { markRead(n.key); this.goCalendar(n.date, n.b && n.b.id); },
+open: () => { markRead(n.key); this.goCalendar(n.b ? this.focusDate(n.b) : n.date, n.b && n.b.id); },
 del: () => dismiss([n.key])
 }));
 const unread = allNotes.filter((n) => n.unread).length;
