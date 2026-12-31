@@ -527,8 +527,7 @@ function lgCheckoutCard_(b) {
     alt: 'เช็คเอาท์ก่อน ' + AUTO_CHECKOUT_HOUR + ':00 น. · ' + roomLabel_(b.roomNo),
     rows: [
       lineRow_('รหัส', String(b.code)),
-      lineRow_('ก่อนออก', 'เก็บของใช้ของคุณและน้อง ๆ ให้ครบ · ปิดแอร์ ไฟ และน้ำ · ปิดประตูให้สนิท'),
-      lineRow_('หมายเหตุ', 'ถ้าไม่ได้กดเช็คเอาท์ ระบบจะเช็คเอาท์ให้อัตโนมัติเวลา ' + AUTO_CHECKOUT_HOUR + ':00 น.')
+      lineRow_('ก่อนออก', 'ปิดแอร์ ปิดไฟ ปิดน้ำ แล้วเช็คของให้ครบ รวมถึงของน้อง ๆ ด้วยนะ')
     ],
     buttons: out ? [{ label: 'เช็คเอาท์', uri: out, primary: true, color: LG_BROWN_ }] : []
   });
